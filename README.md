@@ -1,28 +1,54 @@
-# ChatJS - The Huddle Challenge 09 🚀
+# Testting-JS
 
-Sistema de chat en tiempo real centrado en la fiabilidad y el testing. Este proyecto demuestra el uso de WebSockets y la implementación de pruebas automatizadas (TDD).
+Proyecto de aprendizaje sobre un chat en tiempo real con Socket.IO y pruebas automatizadas en JavaScript. El servidor separa el broadcast y la validación de mensajes, y el repositorio incluye pruebas unitarias y de integración.
 
-## ✨ Características
-- 💬 Mensajería en tiempo real con **Socket.io**.
-- 🛠️ Arquitectura modular (Validación, Emisión y Servidor separados).
-- 🧪 Cobertura de pruebas completa (Unitarias e Integración).
-- 📜 Historial de mensajes al conectarse.
+## Funcionalidades confirmadas
 
-## 🧪 Estrategia de Testing (Jest)
+- Comunicación de mensajes mediante Socket.IO.
+- Broadcast a clientes conectados.
+- Validación de mensajes.
+- Manejo de desconexiones y escenarios con varios clientes en las pruebas.
+- Pruebas unitarias en `test/unit` y de integración en `test/integration`.
 
-El proyecto incluye una suite de pruebas robusta dividida en:
+## Tecnologías
 
-### Integración (Real-time flow)
-- **Fault Tolerance:** Garantiza que la desconexión de un cliente no interrumpa el servicio para el resto.
-- **Message Propagation:** Verificación de que el servidor realice el broadcast correctamente a múltiples clientes simultáneos.
-- **Payload Integrity:** Validación de que los objetos de mensaje mantengan su estructura (text, username) al viajar por el socket.
+Node.js, Express, Socket.IO, `socket.io-client`, Jest, Babel y Morgan.
 
-### Unitarias (Logic & Safety)
-- **Message Validation (TDD):** Lógica estricta para el filtrado de contenido (longitud max. 20 caracteres, trim de espacios y prevención de nulos).
-- **Socket Error Handling:** Simulación de fallos en el mapa de usuarios para asegurar que el proceso de broadcast sea resiliente a sockets inválidos.
+## Estructura
 
-## 🚀 Instalación
-1. Clona el repositorio.
-2. Instala dependencias: `npm install`
-3. Corre los tests: `npm test`
-4. Inicia el servidor: `npm run dev`
+```text
+server/                 Servidor, broadcast y validación
+client/                 HTML del cliente
+test/unit/              Pruebas unitarias
+test/integration/       Pruebas de integración
+babel.config.js         Configuración de Babel
+```
+
+## Instalación y ejecución
+
+```bash
+git clone https://github.com/victornuneez/Testting-JS.git
+cd Testting-JS
+npm install
+npm run dev
+```
+
+El servidor se inicia con `node --watch ./server/index.js`. El puerto exacto debe confirmarse en `server/index.js`.
+
+## Pruebas
+
+El repositorio contiene tests, pero el script actual es:
+
+```json
+"test": "echo \"Error: no test specified\" && exit 1"
+```
+
+Por ello, `npm test` falla y no ejecuta Jest. Puede probarse `npx jest`, aunque la configuración del proyecto debe validarse antes de considerarlo un flujo de CI.
+
+## Limitaciones
+
+Es un ejercicio de práctica de WebSockets y testing, no un servicio listo para producción.
+
+## Autor
+
+Victor Nunez
