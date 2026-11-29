@@ -34,6 +34,7 @@ describe('Test para broadcastMessage', () => {
         const usersMap = new Map();
         usersMap.set('1', socket1);
         usersMap.set('2', null); // socket faltante
+        usersMap.set('3', {}); // socket sin metodo emit
 
         const messageData = { text: 'Hola', username: 'User1' };
 
