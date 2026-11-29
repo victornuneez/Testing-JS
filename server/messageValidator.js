@@ -2,7 +2,7 @@ function validateMessage(msg) {
 
     const text = typeof msg === 'string' ? msg : msg?.text;
     // Validamos si hay un mensaje
-    if(!text) {
+    if(typeof text !== 'string' || !text) {
         return false
     }
 

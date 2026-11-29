@@ -4,7 +4,6 @@ import { Server } from 'socket.io';
 import { createServer } from 'node:http';
 import { validateMessage } from './messageValidator.js';
 import { broadcastMessage } from './broadcast.js';
-import test from 'node:test';
 
 const PORT = process.env.PORT ?? 3000;
 const connectedUsers =new Map()
@@ -40,7 +39,8 @@ io.on('connection', (socket) => {
 
     socket.on('chat message', (msg) => {
         if (validateMessage(msg)) {
-            const messageData = { text: msg, username: socket.userData.username}
+            const text = typeof msg === 'string' ? msg : msg.text;
+            const messageData = { text, username: socket.userData.username }
             messageHistory.push(messageData)
 
             // Enviamos a todos
@@ -66,8 +66,8 @@ app.get('/', (req, res) => {
 
 if (process.env.NODE_ENV !== 'test') {
     server.listen(PORT, () => {
-    console.log('Servidor corriendo en http://localhost:3000');
+    console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
 }
 
-//module.exports = { server };
+export { server, io };

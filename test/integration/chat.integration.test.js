@@ -3,7 +3,7 @@
  * Comprobamos que toda la comunicacion funcione  
  */
 
-import { server } from '../../server/index.js';
+import { server, io } from '../../server/index.js';
 import { io as Client } from 'socket.io-client';
 
 let client1;
@@ -11,22 +11,22 @@ let client2;
 
 // Antes de correr cualquier test arrancamos el servidor en el puerto 3001.
 beforeAll((done) => {
-    server.listen(3001, done);
+    server.listen(0, '127.0.0.1', done);
 });
 
 // Despues de que los test terminen cerramos el servidor.('?' ejecuta solo si existe)
 afterAll((done) => {
     client1?.disconnect();
     client2?.disconnect();
-    server.close(done);
+    io.close(done);
 });
 
 
 test('Un usuario envia un mensaje y el otro usuario recibe', (done) => {
 
     // Creamos dos clientes(navegadores)
-    client1 = new Client('http://localhost:3001');
-    client2 = new Client('http://localhost:3001');
+    client1 = new Client(`http://127.0.0.1:${server.address().port}`);
+    client2 = new Client(`http://127.0.0.1:${server.address().port}`);
 
     client2.on('chat message', (msg) => {
         expect(msg).toEqual({
@@ -36,8 +36,11 @@ test('Un usuario envia un mensaje y el otro usuario recibe', (done) => {
         done();
     });
 
-    client1.on('connect', () => {
-        client1.emit('chat message',  'Hola Mundo');
-    })
+    let connected = 0;
+    [client1, client2].forEach(client => {
+        client.on('connect', () => {
+            if (++connected === 2) client1.emit('chat message', 'Hola Mundo');
+        });
+    });
 
 });

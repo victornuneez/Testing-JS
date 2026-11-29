@@ -24,3 +24,13 @@ test('mensaje de 20 caracteres exactos pasa la validacion', () => {
 test('mensaje de 21 caracteres falla la validaxion', () => {
     expect(validateMessage('123456789012345678901')).toBe(false);
 })
+
+test('rechaza texto que no sea una cadena', () => {
+    expect(validateMessage({ text: 123 })).toBe(false);
+    expect(validateMessage({ text: [] })).toBe(false);
+    expect(validateMessage(null)).toBe(false);
+});
+
+test('acepta un objeto con texto valido', () => {
+    expect(validateMessage({ text: 'Hola' })).toBe(true);
+});

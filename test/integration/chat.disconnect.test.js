@@ -2,7 +2,7 @@
  * Esta prueba de integracion garantiza que desconectar un cliente no rompe la comunicacion de los demas clientes con el servidor
  */
 
-const { server } = require('../../server/index.js');
+const { server, io } = require('../../server/index.js');
 const { io: Client} = require('socket.io-client');
 
 // Arreglo donde vamos a guardar los clientes.
@@ -11,8 +11,7 @@ let connectCount = 0; // contador de clientes conectados para asegurarnos que es
 
 // Se inicia el servidor
 beforeAll((done) => {
-    server.listen(3003);
-    done();
+    server.listen(0, '127.0.0.1', done);
 });
 
 // Se desconecta cada cliente y se cierra el servidor al final del test.
@@ -21,21 +20,19 @@ afterAll((done) => {
         client.disconnect()
     });
 
-    server.close();
-    done();
+    io.close(done);
 });
 
 test('Servidor maneja desconexion de un cliente sin que afecte a los demas clientes', (done) => {
     
     // Creamos 3 clientes conectados al servidor
     clients = [
-        new Client('http://localhost:3003'),
-        new Client('http://localhost:3003'),
-        new Client('http://localhost:3003')
+        new Client(`http://127.0.0.1:${server.address().port}`),
+        new Client(`http://127.0.0.1:${server.address().port}`),
+        new Client(`http://127.0.0.1:${server.address().port}`)
     ];
 
     const messagesReceived = [[], [], []];
-    console.log(messagesReceived)
 
     // Ponemos en escucha a cada cliente y guardamos los mensajes recibidos.
     clients.forEach((client, index) => {
