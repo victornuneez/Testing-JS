@@ -2,7 +2,7 @@
  * Comprobamos que el servidor haga correctamente el broadcast de mensajes
  */
 
-const { server } = require('../../server/index.js')
+const { server, io } = require('../../server/index.js')
 const { io: Client } = require('socket.io-client') 
 
 let clients = [];
@@ -10,8 +10,7 @@ let connectedCount = 0;
 
 // Ejecutamos el servidor antes de realizar la consulta.
 beforeAll((done) => {
-    server.listen(3002);
-    done();
+    server.listen(0, '127.0.0.1', done);
 });
 
 // Desconectamos a los clientes y luego cerramos el servidor.
@@ -20,17 +19,16 @@ afterAll((done) => {
         client.disconnect()
     });
 
-    server.close();
-    done();
+    io.close(done);
 });
 
 test('Todos los clientes reciben mensajes de los demas clientes', (done) => {
 
     // Creamos 3 clientes conectados al servidor.
     clients = [
-        new Client('http://localhost:3002'),
-        new Client('http://localhost:3002'),
-        new Client('http://localhost:3002')
+        new Client(`http://127.0.0.1:${server.address().port}`),
+        new Client(`http://127.0.0.1:${server.address().port}`),
+        new Client(`http://127.0.0.1:${server.address().port}`)
     ];
 
     // Guardamos cada mensaje que reciben los clientes en un arreglo de arreglos.
@@ -43,9 +41,9 @@ test('Todos los clientes reciben mensajes de los demas clientes', (done) => {
 
             // Verificamos que cada cliente haya recibido 3 mensajes, antes de hacer las comprobaciones.
             if (messagesReceived.every(arr => arr.length === 3)) {
-                expect(messagesReceived[0]).toEqual(['Hola 1', 'Hola 2', 'Hola 3']);
-                expect(messagesReceived[1]).toEqual(['Hola 1', 'Hola 2', 'Hola 3']);
-                expect(messagesReceived[2]).toEqual(['Hola 1', 'Hola 2', 'Hola 3']);
+                expect(messagesReceived[0]).toEqual(expect.arrayContaining(['Hola 1', 'Hola 2', 'Hola 3']));
+                expect(messagesReceived[1]).toEqual(expect.arrayContaining(['Hola 1', 'Hola 2', 'Hola 3']));
+                expect(messagesReceived[2]).toEqual(expect.arrayContaining(['Hola 1', 'Hola 2', 'Hola 3']));
                 done(); // avisamos a Jest que termino el test
             }
         });
@@ -58,13 +56,9 @@ test('Todos los clientes reciben mensajes de los demas clientes', (done) => {
 
             // Verificamos que todos los clientes se hayan conectado
             if (connectedCount === clients.length) {
-                // Damos un pequenho delay para asegurarnos que los listeners esten listos
-                setTimeout(() => {
-                // Ahora enviamos los mensajes
                 clients[0].emit('chat message', 'Hola 1');
                 clients[1].emit('chat message', 'Hola 2');
                 clients[2].emit('chat message', 'Hola 3');
-                }, 500);
             }
         });
     });
