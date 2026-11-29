@@ -1,53 +1,104 @@
-# Testting-JS
+# Testing-JS | Chat en tiempo real y pruebas automatizadas
 
-Proyecto de aprendizaje sobre un chat en tiempo real con Socket.IO y pruebas automatizadas en JavaScript. El servidor separa el broadcast y la validación de mensajes, y el repositorio incluye pruebas unitarias y de integración.
+Proyecto académico de JavaScript que implementa un chat con Socket.IO y utiliza Jest para comprobar su funcionamiento mediante pruebas unitarias y de integración.
 
-## Funcionalidades confirmadas
+## Funcionalidades
 
-- Comunicación de mensajes mediante Socket.IO.
-- Broadcast a clientes conectados.
-- Validación de mensajes.
-- Manejo de desconexiones y escenarios con varios clientes en las pruebas.
-- Pruebas unitarias en `test/unit` y de integración en `test/integration`.
+- Comunicación en tiempo real entre clientes conectados.
+- Identificación mediante nombres de usuario generados por el servidor.
+- Historial de mensajes en memoria.
+- Validación de mensajes de 1 a 20 caracteres, rechazando textos vacíos o compuestos únicamente por espacios.
+- Broadcast a todos los clientes, incluido el emisor.
+- Gestión de conexiones y desconexiones.
 
 ## Tecnologías
 
-Node.js, Express, Socket.IO, `socket.io-client`, Jest, Babel y Morgan.
+| Tecnología | Uso |
+| --- | --- |
+| Node.js y Express | Servidor HTTP |
+| Socket.IO | Comunicación en tiempo real |
+| socket.io-client | Clientes de las pruebas de integración |
+| Jest | Pruebas automatizadas y cobertura |
+| Babel y babel-jest | Transformación de módulos para Jest |
+| Morgan | Registro de peticiones HTTP |
+| HTML, CSS y JavaScript | Interfaz del chat |
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    A[Cliente A] --> S[Servidor Socket.IO]
+    B[Cliente B] --> S
+    S --> V[Validar mensaje]
+    V -->|Valido| H[Historial en memoria]
+    H --> R[Broadcast]
+    R --> A
+    R --> B
+    V -->|Invalido| X[Descartar mensaje]
+```
 
 ## Estructura
 
 ```text
-server/                 Servidor, broadcast y validación
-client/                 HTML del cliente
-test/unit/              Pruebas unitarias
-test/integration/       Pruebas de integración
-babel.config.js         Configuración de Babel
+Testing-JS/
+├── client/index.html
+├── server/
+│   ├── index.js
+│   ├── broadcast.js
+│   └── messageValidator.js
+├── test/
+│   ├── unit/
+│   │   ├── broadcast.test.js
+│   │   └── messageValidator.test.js
+│   └── integration/
+│       ├── chat.integration.test.js
+│       ├── chat.multiclient.test.js
+│       └── chat.disconnect.test.js
+├── babel.config.cjs
+├── package.json
+└── package-lock.json
 ```
 
 ## Instalación y ejecución
 
+Se recomienda Node.js 24.
+
 ```bash
-git clone https://github.com/victornuneez/Testting-JS.git
-cd Testting-JS
-npm install
+git clone https://github.com/victornuneez/Testing-JS.git
+cd Testing-JS
+npm ci
 npm run dev
 ```
 
-El servidor se inicia con `node --watch ./server/index.js`. El puerto exacto debe confirmarse en `server/index.js`.
+Abrir http://localhost:3000 en dos ventanas del navegador para comprobar el intercambio de mensajes. El puerto puede configurarse mediante la variable PORT.
 
-## Pruebas
+## Pruebas automatizadas
 
-El repositorio contiene tests, pero el script actual es:
-
-```json
-"test": "echo \"Error: no test specified\" && exit 1"
+```bash
+npm test
+npm run test:coverage
 ```
 
-Por ello, `npm test` falla y no ejecuta Jest. Puede probarse `npx jest`, aunque la configuración del proyecto debe validarse antes de considerarlo un flujo de CI.
+El segundo comando genera un informe de cobertura en la carpeta coverage/. Para ejecutar una categoría por separado:
 
-## Limitaciones
+```bash
+npm test -- test/unit
+npm test -- test/integration
+```
 
-Es un ejercicio de práctica de WebSockets y testing, no un servicio listo para producción.
+| Suite | Tipo | Qué comprueba |
+| --- | --- | --- |
+| messageValidator.test.js | Unitaria | Mensajes válidos, vacíos, límites de longitud y tipos incorrectos |
+| broadcast.test.js | Unitaria | Distribución de mensajes y tolerancia a sockets inválidos |
+| chat.integration.test.js | Integración | Intercambio de mensajes entre dos clientes |
+| chat.multiclient.test.js | Integración | Recepción de mensajes por varios clientes |
+| chat.disconnect.test.js | Integración | Comunicación de los clientes restantes tras una desconexión |
+
+Las pruebas de integración utilizan puertos asignados dinámicamente y cierran las conexiones al finalizar. Los resultados y porcentajes de cobertura deben comprobarse ejecutando Jest; no se documentan valores sin una ejecución actual.
+
+## Alcance
+
+Proyecto de aprendizaje. El historial se conserva en memoria y se pierde al reiniciar el servidor. No incorpora autenticación ni persistencia de mensajes y no está preparado para producción.
 
 ## Autor
 
